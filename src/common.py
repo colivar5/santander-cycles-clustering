@@ -205,3 +205,15 @@ class Run:
             w.writerow([record["finished_utc"], self.stage, rel(self.dir), record["git"]["commit"],
                         record["git"]["dirty"], json.dumps(summary, sort_keys=True, default=str)])
         return out
+
+
+def latest_run(stage: str, **match) -> Path:
+    """Most recent finished run folder of ``stage`` whose run.json summary has every key=value in ``match``."""
+    for d in sorted((RUNS / stage).glob("*"), reverse=True):
+        rj = d / "run.json"
+        if not rj.is_file():
+            continue
+        summary = json.loads(rj.read_text()).get("summary", {})
+        if all(summary.get(k) == v for k, v in match.items()):
+            return d
+    raise SystemExit(f"no finished {stage} run with {match} in {rel(RUNS / stage)}")

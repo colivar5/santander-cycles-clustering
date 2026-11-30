@@ -4,6 +4,12 @@
     python src/run_all.py --from <stage>   # from this stage onwards
 
 Output of each run goes to the terminal and to ``output/run_all/<UTC stamp>.log``.
+
+Every stage runs on this script's Python (env_311) except ``sbm`` and
+``sbm_fixed`` (both ``src/sbm.py``), which run on the Python that has
+graph-tool (decision D23): ``SBM_PYTHON`` below, or the ``SBM_PYTHON``
+environment variable if set. ``sbm_fixed`` is the fixed-K fit of
+notes/graph-and-sbm.md G7, with the K and model written there.
 """
 from __future__ import annotations
 
@@ -16,14 +22,36 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import OUTPUT, ROOT, rel, utc_stamp  # noqa: E402
 
-STAGES = ["download"]
+BIKEPOINT_SNAPSHOT = "data/external/bikepoint/BikePoint_20261122T125026Z.json"
+FIXED_K = "3"
+FIXED_K_DEG_CORR = "no"
+STAGES = {  # stage: (script in src/, arguments)
+    "download": ("download", []),
+    "load": ("load", []),
+    "clean": ("clean", []),
+    "bikepoint": ("bikepoint", ["--file", BIKEPOINT_SNAPSHOT]),
+    "describe": ("describe", []),
+    "profiles": ("profiles", []),
+    "graph": ("graph", []),
+    "sbm": ("sbm", []),
+    "sbm_compare": ("sbm_compare", []),
+    "sbm_coassign": ("sbm_coassign", []),
+    "sbm_fixed": ("sbm", ["--fixed-k", FIXED_K, "--deg-corr", FIXED_K_DEG_CORR]),
+    "compare": ("compare", []),
+}
+SBM_PYTHON = "/opt/homebrew/opt/python@3.15/bin/python3.15"
+
+
+def interpreter(script: str) -> str:
+    return os.environ.get("SBM_PYTHON", SBM_PYTHON) if script == "sbm" else sys.executable
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--from", dest="start", choices=STAGES, default=STAGES[0])
+    names = list(STAGES)
+    ap.add_argument("--from", dest="start", choices=names, default=names[0])
     args = ap.parse_args(argv)
-    stages = STAGES[STAGES.index(args.start):]
+    stages = names[names.index(args.start):]
 
     log_dir = OUTPUT / "run_all"
     log_dir.mkdir(parents=True, exist_ok=True)
@@ -33,7 +61,8 @@ def main(argv: list[str] | None = None) -> int:
             header = f"=== {stage} ===\n"
             print(header, end="")
             log.write(header)
-            proc = subprocess.Popen([sys.executable, str(ROOT / "src" / f"{stage}.py")], cwd=ROOT,
+            script, stage_args = STAGES[stage]
+            proc = subprocess.Popen([interpreter(script), str(ROOT / "src" / f"{script}.py"), *stage_args], cwd=ROOT,
                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                                     env={**os.environ, "PYTHONUNBUFFERED": "1"})
             for line in proc.stdout:
