@@ -42,7 +42,7 @@ def station_labels(t: pd.DataFrame) -> pd.Series:
 
 def tables(t: pd.DataFrame) -> dict[str, pd.DataFrame]:
     start = t["start_time"]
-    weekend = start.dt.dayofweek >= 5
+    weekend = start.dt.day_of_week >= 5
     daily = start.dt.date.value_counts().sort_index().rename_axis("date").rename("trips").reset_index()
     monthly = start.dt.month.value_counts().sort_index().rename_axis("month").rename("trips").reset_index()
     hourly = pd.DataFrame({
@@ -50,10 +50,10 @@ def tables(t: pd.DataFrame) -> dict[str, pd.DataFrame]:
         "weekday_departures": start[~weekend].dt.hour.value_counts().reindex(range(24), fill_value=0).to_numpy(),
         "weekend_departures": start[weekend].dt.hour.value_counts().reindex(range(24), fill_value=0).to_numpy(),
     })
-    n_weekdays = pd.Series(pd.to_datetime(daily["date"])).dt.dayofweek.lt(5).sum()
+    n_weekdays = pd.Series(pd.to_datetime(daily["date"])).dt.day_of_week.lt(5).sum()
     hourly["weekday_per_day"] = hourly["weekday_departures"] / n_weekdays
     hourly["weekend_per_day"] = hourly["weekend_departures"] / (len(daily) - n_weekdays)
-    weekday = (start.dt.dayofweek.value_counts().reindex(range(7), fill_value=0)
+    weekday = (start.dt.day_of_week.value_counts().reindex(range(7), fill_value=0)
                .rename_axis("day_number").rename("trips").reset_index())
     weekday["day"] = [DAYS[i] for i in weekday["day_number"]]
     minutes = t["duration_ms"].astype("float64") / 60000

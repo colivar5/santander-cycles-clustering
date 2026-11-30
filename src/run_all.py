@@ -26,6 +26,8 @@ STAGES = {
     "load": [],
     "clean": [],
     "bikepoint": ["--file", BIKEPOINT_SNAPSHOT],
+    "describe": [],
+    "profiles": [],
     "graph": [],
     "sbm": [],
 }
