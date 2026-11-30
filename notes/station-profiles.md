@@ -1,6 +1,6 @@
 # Station profiles (§3) and descriptive statistics (§2.3)
 
-**Status: proposed 2026-11-30, not approved.** Written before any profile, PCA, clustering or anomaly score has been computed. What has been computed from `trips_clean` so far: the cleaning counts, the edge list and the SBM (notes/graph-and-sbm.md). Once approved, the choices are fixed for the profile runs; a change after that goes in a new commit that says why.
+**Status: approved 2026-11-30.** S1–S8 as proposed, S6 (a) with K from 3 to 12. Written before any profile, PCA, clustering or anomaly score has been computed. What has been computed from `trips_clean` so far: the cleaning counts, the edge list and the SBM (notes/graph-and-sbm.md). Once approved, the choices are fixed for the profile runs; a change after that goes in a new commit that says why.
 
 ## What the brief asks
 
@@ -64,11 +64,11 @@ Built from the §3.1 representations. Shares are within the station, so busy and
 
 ### S6. Clustering (§3.3) and K
 
-**Proposed:** k-means (k-means++, 50 starts, seed 42) on the kept PCA components. **K is the value from 2 to 12 with the highest mean silhouette.** Ward clustering at the same K as a cross-check (ARI against k-means).
+**Decided: (a), with K from 3 to 12.** k-means (k-means++, 50 starts, seed 42) on the kept PCA components. **K is the value from 3 to 12 with the highest mean silhouette** (a tie goes to the smaller K). Ward clustering at the same K as a cross-check (ARI against k-means).
 
 This K is also the K of the fixed-K SBM fit (G7).
 
-**You decide:**
+**Was put as:**
 - (a) silhouette over 2–12, as proposed;
 - (b) a Gaussian mixture with K by BIC over 2–12;
 - (c) another range or rule.
