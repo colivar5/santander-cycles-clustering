@@ -87,7 +87,7 @@ Decided:
 
 **Decided: K by minimum description length for the main result, as proposed; plus the extra fixed-K fit.** The extra fit is a flat SBM with exactly K blocks, K being the number of clusters chosen in §3, using the model G4 keeps and the G8 procedure. It is used only for the §4.3 comparison. It runs after §3's K is decided; that K is written here before the fit runs.
 
-**K for the fixed-K fit: 3** (2026-11-30), from `src/profiles.py` (k-means, K by silhouette over 3–12, notes/station-profiles.md S6; cloud run 20261130T145908Z, to be confirmed by the Mac run). Model: standard (G4). Refinement: `mcmc_sweep(beta=inf, niter=10, d=0, allow_vacate=False)` instead of G8's `multiflip_mcmc_sweep`, because multiflip merges and splits blocks and K would not stay fixed (pending your approval).
+**K for the fixed-K fit: 3** (2026-11-30), from `src/profiles.py` (k-means, K by silhouette over 3–12, notes/station-profiles.md S6; cloud run 20261130T145908Z, to be confirmed by the Mac run). Model: standard (G4). Refinement: `mcmc_sweep(beta=inf, niter=10, d=0, allow_vacate=False)` instead of G8's `multiflip_mcmc_sweep`, because multiflip merges and splits blocks and K would not stay fixed (approved 2026-11-30).
 
 **Proposed:** K is not fixed; it is the K that minimises the description length (lowest level of the nested model, or the flat model's K).
 
