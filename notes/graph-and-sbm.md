@@ -120,6 +120,37 @@ The central question asks about « l'évolution du réseau ».
 - (b) The 2025 graph plus graphs for periods decided now (for example each month, or weekdays against weekends), each fitted the same way. Comparing their partitions adds a run per period.
 - (c) A layered SBM with periods as layers (Peixoto, 2015). This is the most direct model of change over time, and the most work.
 
+## D28: describing the graph and the blocks (brief §2.3, §4.1, §4.2)
+
+Decided 2026-11-30 before any of these numbers were computed. Added after
+reading the full brief: §4.1 asks to describe the graph, and `graph.py` only
+counts nodes and edges.
+
+- **Self-loops: excluded** from every measure below, as in the main fit (G3).
+  Round trips are reported as a separate count.
+- **Degrees:** in- and out-degree (number of distinct stations) and weighted
+  in- and out-degree (trips), for every station; their distributions.
+- **Edge weights:** the distribution of w_ij.
+- **Most central stations:** the top 10 by weighted out-degree, by weighted
+  in-degree, and by PageRank. PageRank: weighted (transition i → j with
+  probability w_ij / weighted out-degree of i), damping 0.85, a station with
+  no outgoing trip jumps to any station uniformly, power iteration to a
+  change below 1e-12. No betweenness: it reads weights as distances, which
+  does not fit trip counts.
+- **In/out imbalance:** out minus in trips for every station, in the station
+  table. The ranking is the §3.4 extreme departures/arrivals ratio
+  (notes/station-profiles.md S7); no second ranking here.
+- **Flows between blocks:** trips from block a to block b, for the fixed-K
+  fit (K = 3) and for level 3 of the kept main fit (13 blocks); for each
+  block, its stations, trips out, trips in, trips staying inside the block,
+  and out minus in. Level 2 (46 blocks) is left out: a 46 × 46 table is not
+  readable.
+- **Stations (§2.3):** stations with at least one departure, with at least
+  one arrival, and with both, among the 805; and how many of the BikePoint
+  snapshot's stations (2026-11-22, not 2025) had a trip in 2025.
+
+Script: `src/graph_describe.py`, after the SBM runs.
+
 ## What the stages write
 
 `src/graph.py` (env_311):
