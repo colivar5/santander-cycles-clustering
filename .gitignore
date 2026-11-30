@@ -20,3 +20,6 @@ output/run_all/
 
 # macOS
 .DS_Store
+
+# Submission ZIPs, built by src/make_zip.py
+dist/
