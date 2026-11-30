@@ -25,7 +25,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import ROOT, Run, rel, sha256_file, write_rows_csv  # noqa: E402
+from common import ROOT, Run, latest_run, rel, sha256_file, write_rows_csv  # noqa: E402
 from partitions import ari, nmi  # noqa: E402
 
 SPREAD_FIELDS = ["fit", "seed", "level", "blocks", "kept_blocks", "nmi_to_kept", "ari_to_kept"]
@@ -88,9 +88,9 @@ def compare(run_dir: Path, saved_dir: Path) -> tuple[list[dict], list[dict], dic
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--run", type=Path, required=True, help="a main run folder of src/sbm.py")
+    ap.add_argument("--run", type=Path, help="a main run folder of src/sbm.py (default: the latest)")
     args = ap.parse_args(argv)
-    run_dir = args.run.resolve()
+    run_dir = (args.run or latest_run("sbm", mode="main")).resolve()
     summary = json.loads((run_dir / "run.json").read_text())["summary"]
     saved_dir = Path(summary["saved_fits"])
     saved_dir = saved_dir if saved_dir.is_absolute() else ROOT / saved_dir
