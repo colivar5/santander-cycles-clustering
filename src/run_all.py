@@ -39,6 +39,7 @@ STAGES = {  # stage: (script in src/, arguments)
     "sbm_fixed": ("sbm", ["--fixed-k", FIXED_K, "--deg-corr", FIXED_K_DEG_CORR]),
     "compare": ("compare", []),
     "graph_describe": ("graph_describe", []),
+    "maps": ("maps", []),
 }
 SBM_PYTHON = "/opt/homebrew/opt/python@3.15/bin/python3.15"
 
