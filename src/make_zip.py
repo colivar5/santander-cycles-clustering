@@ -30,7 +30,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import LOGS, ROOT, RUNS, latest_run, rel, utc_stamp, write_with  # noqa: E402
 
 RUN_STAGES = ["download", "load", "clean", "bikepoint", "describe", "profiles", "graph",
-              "sbm_compare", "sbm_coassign", "compare", "graph_describe"]
+              "sbm_compare", "sbm_coassign", "compare", "graph_describe", "maps"]
 LIMIT = 25 * 1024 * 1024
 FIXED_TIME = (2026, 1, 1, 0, 0, 0)
 

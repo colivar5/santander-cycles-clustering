@@ -2,6 +2,8 @@
 
 **Status: decided 2026-12-02 (D29), before any of these maps was drawn.** The user chose option (c): the maps of the report on a real background (streets, the Thames) from an external map source, with the station layers proposed as option (b).
 
+**Amendment, 2026-12-02 (after looking): the source is OpenStreetMap, not CARTO.** The first download from CARTO returned "200 OK", but every tile was a placeholder image reading "API KEY REQUIRED": CARTO's basemaps now need a key. Those 35 tiles were not used or committed. The source is now OpenStreetMap's standard tiles, `https://tile.openstreetmap.org/{z}/{x}/{y}.png`. They are downloaded once, one request at a time, with an identifying User-Agent, as the OpenStreetMap tile usage policy asks, and credited "© OpenStreetMap contributors". That style is colourful, so the maps draw the tiles at 55% opacity over white; the tile files themselves are not changed. Every other choice below stands; where it names CARTO, read OpenStreetMap.
+
 ## Basemap
 
 - **Source:** CARTO "light_all" (Positron) raster tiles, `https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png`, built on OpenStreetMap data. A pale map with street and place names, so coloured station dots stay readable on top.
