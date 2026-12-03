@@ -143,13 +143,14 @@ def write_parquet(dest: Path, df, quiet: bool = False) -> Path:
 
 
 def save_figure(fig, stem: Path) -> list[Path]:
-    """Save a matplotlib figure as PNG and PDF with fixed metadata."""
+    """Save a matplotlib figure as PNG and PDF with fixed metadata, trimmed to its contents so no axis label is cut off."""
     stem = Path(stem)
     out = [
         write_with(stem.with_suffix(".png"),
-                   lambda p: fig.savefig(p, format="png", dpi=200, metadata={"Software": None})),
+                   lambda p: fig.savefig(p, format="png", dpi=200, bbox_inches="tight", pad_inches=0.05,
+                                         metadata={"Software": None})),
         write_with(stem.with_suffix(".pdf"),
-                   lambda p: fig.savefig(p, format="pdf",
+                   lambda p: fig.savefig(p, format="pdf", bbox_inches="tight", pad_inches=0.05,
                                          metadata={"Creator": None, "Producer": None,
                                                    "CreationDate": None})),
     ]
