@@ -32,6 +32,7 @@ STAGES = {  # stage: (script in src/, arguments)
     "bikepoint": ("bikepoint", ["--file", BIKEPOINT_SNAPSHOT]),
     "describe": ("describe", []),
     "profiles": ("profiles", []),
+    "silhouette": ("silhouette", []),
     "graph": ("graph", []),
     "sbm": ("sbm", []),
     "sbm_compare": ("sbm_compare", []),
