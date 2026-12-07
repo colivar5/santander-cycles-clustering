@@ -4,6 +4,8 @@
 
 **Amendment, 2026-12-02 (after looking): the source is OpenStreetMap, not CARTO.** The first download from CARTO returned "200 OK", but every tile was a placeholder image reading "API KEY REQUIRED": CARTO's basemaps now need a key. Those 35 tiles were not used or committed. The source is now OpenStreetMap's standard tiles, `https://tile.openstreetmap.org/{z}/{x}/{y}.png`. They are downloaded once, one request at a time, with an identifying User-Agent, as the OpenStreetMap tile usage policy asks, and credited "© OpenStreetMap contributors". That style is colourful, so the maps draw the tiles at 55% opacity over white; the tile files themselves are not changed. Every other choice below stands; where it names CARTO, read OpenStreetMap.
 
+**Amendment, 2026-12-07 (user's request, after looking): grey basemap, larger dots.** The user could not tell the station colours apart on the colourful OpenStreetMap background, especially on the level-3 map. The station colours were already Okabe–Ito; the tiles are now converted to grey (luminance) when drawn, at 45% opacity, and station dots are larger (size 18, thin dark outline). The tile files are not changed.
+
 ## Basemap
 
 - **Source:** CARTO "light_all" (Positron) raster tiles, `https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png`, built on OpenStreetMap data. A pale map with street and place names, so coloured station dots stay readable on top.

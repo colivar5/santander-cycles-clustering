@@ -1,6 +1,7 @@
 """Draw the report's maps on a real basemap (notes/maps.md D29; brief §6).
 
-Five maps of the stations on OpenStreetMap tiles, faded for readability:
+Five maps of the stations on OpenStreetMap tiles, drawn in faded grey so the
+Okabe–Ito station colours stand out (notes/maps.md, amendment of 2026-12-07):
 1. k-means clusters; 2. SBM blocks with K = 3; 3. sending vs receiving
 (log departures/arrivals); 4. anomalies, part-year stations ringed;
 5. SBM level 3, blocks under 10 stations as named black crosses.
@@ -49,7 +50,8 @@ PART_YEAR_LAST = "2025-11-30"   # or last trip on or before this date
 CLIP_PCT = 98
 SCALE_KM = 2
 ATTRIBUTION = "Basemap © OpenStreetMap contributors"
-BASEMAP_ALPHA = 0.55  # the tiles are drawn at this opacity over white; their files are not changed
+BASEMAP_ALPHA = 0.45  # the tiles are drawn in grey at this opacity over white; their files are not changed
+DOT_SIZE = 18
 INDICATORS = {  # anomalies.csv indicator: legend label
     "dep_arr_ratio_extreme": "extreme departures/arrivals",
     "activity_lowest": "lowest activity",
@@ -129,9 +131,15 @@ def latest_basemap() -> Path:
 
 # --- Drawing -------------------------------------------------------------------
 
+def greyscale(img: np.ndarray) -> np.ndarray:
+    """Luminance (ITU-R BT.601 weights) of an RGB or RGBA image with values in [0, 1]."""
+    return img[..., :3] @ np.array([0.299, 0.587, 0.114])
+
+
 def base_axes(img: np.ndarray, extent, xy: pd.DataFrame, note: str, figsize=(7.5, 5.2)):
     fig, ax = plt.subplots(figsize=figsize)
-    ax.imshow(img, extent=extent, interpolation="lanczos", alpha=BASEMAP_ALPHA, zorder=0)
+    ax.imshow(greyscale(img), extent=extent, cmap="gray", vmin=0, vmax=1, interpolation="lanczos",
+              alpha=BASEMAP_ALPHA, zorder=0)
     pad = 600.0
     ax.set_xlim(xy["x"].min() - pad, xy["x"].max() + pad)
     ax.set_ylim(xy["y"].min() - pad, xy["y"].max() + pad)
@@ -157,8 +165,8 @@ def scale_bar(ax, km: float = SCALE_KM, lat: float = 51.5) -> None:
     ax.text(left + length / 2, base + 0.012 * (y1 - y0), f"{km:g} km", ha="center", va="bottom", fontsize=7, zorder=5)
 
 
-def dots(ax, xy: pd.DataFrame, color, s=9, zorder=2, **kw):
-    return ax.scatter(xy["x"], xy["y"], c=color, s=s, linewidths=0.3, edgecolors="white", zorder=zorder, **kw)
+def dots(ax, xy: pd.DataFrame, color, s=DOT_SIZE, zorder=2, **kw):
+    return ax.scatter(xy["x"], xy["y"], c=color, s=s, linewidths=0.35, edgecolors="0.15", zorder=zorder, **kw)
 
 
 def categorical(ax, xy: pd.DataFrame, labels: pd.Series, prefix: str) -> None:
@@ -214,12 +222,12 @@ def map_send_receive(img, extent, xy, facts, note):
 
 def map_anomalies(img, extent, xy, facts, anomalies, note):
     fig, ax = base_axes(img, extent, xy, note)
-    dots(ax, xy, "0.75", s=6, zorder=1)
+    dots(ax, xy, "0.8", s=7, zorder=1)
     col = [c for c in OKABE_ITO if c != "#000000"]
     for (ind, label), c in zip(INDICATORS.items(), col):
         ids = anomalies.loc[anomalies["indicator"] == ind, "station_id"]
         part = xy[xy.index.isin(ids)]
-        dots(ax, part, c, s=22, zorder=3, label=f"{label} ({len(part)})")
+        dots(ax, part, c, s=30, zorder=3, label=f"{label} ({len(part)})")
     f = facts.reindex(xy.index)
     part_year = (f["first_trip"] >= PART_YEAR_FIRST) | (f["last_trip"] <= PART_YEAR_LAST)
     py = xy[part_year.to_numpy()]
