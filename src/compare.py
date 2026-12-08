@@ -29,7 +29,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import INTERIM, Run, latest_run, rel, save_figure, sha256_file, write_csv  # noqa: E402
-from partitions import ari, contingency, nmi  # noqa: E402
+from partitions import ari, nmi  # noqa: E402
 from plotting import colours, setup  # noqa: E402
 
 import matplotlib.pyplot as plt  # noqa: E402
@@ -66,6 +66,16 @@ def long_table(a: pd.Series, b: pd.Series, a_name: str, b_name: str) -> pd.DataF
     return out[out["stations"] > 0].reset_index(drop=True)
 
 
+def labelled_table(a: pd.Series, b: pd.Series) -> pd.DataFrame:
+    """Stations by label of ``a`` (rows) and of ``b`` (columns), keeping the labels themselves.
+
+    Unlike ``partitions.contingency``, which renumbers labels by first appearance (enough for
+    NMI and ARI), the rows and columns here are the cluster and block numbers used everywhere else.
+    """
+    t = pd.crosstab(a, b)
+    return t.reindex(index=range(int(a.max()) + 1), columns=range(int(b.max()) + 1), fill_value=0)
+
+
 def figures(out: Path, km: pd.Series, fixed: pd.Series, level2: pd.Series, coords: pd.DataFrame,
             X: pd.DataFrame, k: int) -> None:
     setup()
@@ -83,13 +93,15 @@ def figures(out: Path, km: pd.Series, fixed: pd.Series, level2: pd.Series, coord
     save_figure(fig, out / "fig_maps"); plt.close(fig)
 
     fig, ax = plt.subplots(figsize=(4, 3.2))
-    t = contingency(km.to_numpy(), fixed.to_numpy())
+    tab = labelled_table(km, fixed)
+    t = tab.to_numpy()
     ax.imshow(t, cmap="Blues")
     for (i, j), v in np.ndenumerate(t):
         ax.text(j, i, str(v), ha="center", va="center", fontsize=9,
                 color="white" if v > t.max() / 2 else "black")
     ax.set_xlabel(f"SBM block (fixed K = {k})"); ax.set_ylabel("k-means cluster")
-    ax.set_xticks(range(t.shape[1])); ax.set_yticks(range(t.shape[0]))
+    ax.set_xticks(range(t.shape[1]), [str(c) for c in tab.columns])
+    ax.set_yticks(range(t.shape[0]), [str(r) for r in tab.index])
     save_figure(fig, out / "fig_contingency"); plt.close(fig)
 
     fig, axes = plt.subplots(1, 2, figsize=(8, 3), sharey=True)

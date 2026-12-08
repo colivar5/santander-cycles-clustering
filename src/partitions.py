@@ -18,6 +18,12 @@ def relabel(labels) -> np.ndarray:
 
 
 def contingency(a, b) -> np.ndarray:
+    """Counts of items by label of ``a`` (rows) and ``b`` (columns).
+
+    Both partitions are first renumbered by first appearance (``relabel``), so row and column
+    indices are NOT the original labels. Fine for NMI and ARI; to display a table by cluster or
+    block number, use ``pandas.crosstab`` on the original labels instead.
+    """
     a, b = relabel(a), relabel(b)
     if len(a) != len(b):
         raise ValueError("partitions differ in length")
