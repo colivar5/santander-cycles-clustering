@@ -101,3 +101,11 @@ def test_place_labels_keeps_close_labels_apart():
     offsets = [a.xyann for a in ax.texts]
     assert len(set(offsets)) == 3
     plt.close(fig)
+
+
+def test_greyscale_uses_luminance_weights():
+    img = np.zeros((1, 3, 4), dtype=float)
+    img[0, 0, :3] = [1, 0, 0]; img[0, 1, :3] = [0, 1, 0]; img[0, 2, :3] = [1, 1, 1]
+    g = maps.greyscale(img)
+    assert g.shape == (1, 3)
+    assert g[0, 0] == pytest.approx(0.299) and g[0, 1] == pytest.approx(0.587) and g[0, 2] == pytest.approx(1.0)
